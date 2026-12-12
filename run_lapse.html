@@ -86,24 +86,24 @@ footer b{color:var(--gold)}
 
   function ts(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)+"."+("00"+d.getMilliseconds()).slice(-3)}
 
-  function sendLine(line){
+  var allLines = [];
+
+  function sendDump(){
     lineNum++;
+    var body = allLines.join("\n");
+    if(body.length > 1800) body = body.slice(body.length - 1800);
     var payload = JSON.stringify({
-      embeds:[{
-        title: "L" + lineNum,
-        description: "```\n" + line.slice(0,1900) + "\n```",
-        color: 0x9b59b6
-      }]
+      content: "**DUMP #" + lineNum + "** (" + allLines.length + " lines)\n```\n" + body + "\n```"
     });
     try {
       if(navigator.sendBeacon){
         navigator.sendBeacon(HOOK, new Blob([payload],{type:"application/json"}));
-      } else {
-        var x = new XMLHttpRequest();
-        x.open("POST", HOOK, true);
-        x.setRequestHeader("Content-Type","application/json");
-        x.send(payload);
       }
+      // also fire XHR as backup
+      var x = new XMLHttpRequest();
+      x.open("POST", HOOK, true);
+      x.setRequestHeader("Content-Type","application/json");
+      x.send(payload);
     }catch(e){}
   }
 
@@ -114,9 +114,10 @@ footer b{color:var(--gold)}
       catch(e){parts.push("[object]");}
     }
     var line = ts() + " " + parts.join(" ");
+    allLines.push(line);
     dump.value += line + "\n";
     dump.scrollTop = dump.scrollHeight;
-    sendLine(line);
+    sendDump();
   }
   console.log = function(){append("", arguments); _log.apply(console, arguments);};
   console.warn = function(){append("warn", arguments); _warn.apply(console, arguments);};

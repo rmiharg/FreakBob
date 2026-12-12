@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v20 (2026-12-12) — copyable log textarea + sendBeacon
+# RMIHARG offline cache v21 (2026-12-12) — full dump every line, dual send
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
