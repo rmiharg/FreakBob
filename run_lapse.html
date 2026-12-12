@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" manifest="cache.appcache">
+<html lang="en" dir="ltr" manifest="cache.appcache">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -55,26 +55,26 @@ footer b{color:var(--gold)}
 <main>
   <h1 class="brand" data-text="RMIHARG">RMIHARG</h1>
   <p class="sub">PS4 GOLD • Chain: LAPSE</p>
-  <div id="act">جارٍ التفعيل… / Activating…</div>
+  <div id="act">Activating…</div>
   <div class="bar"><div id="fill" class="busy"></div></div>
-  <div id="state">جارٍ التفعيل… / Activating…</div>
+  <div id="state">Activating…</div>
   <div id="out"></div>
   <p id="fw"></p>
-  <p id="social">لمتابعة كل جديد: <b>play_zzone</b> • Follow for updates</p>
+  <p id="social">Follow for updates: <b>play_zzone</b></p>
 </main>
 <footer>RMIHARG V4</footer>
 <script>
-(function(){try{var m=/PlayStation\s+4[\/ ](\d+)\.(\d+)/i.exec(navigator.userAgent);if(m){var n=parseInt(m[2],16),s=n.toString(16);if(s.length<2)s="0"+s;document.getElementById("fw").innerHTML="إصدار الجهاز — Device FW: <b>"+m[1]+"."+s+"</b>";}}catch(e){}})();
+(function(){try{var m=/PlayStation\s+4[\/ ](\d+)\.(\d+)/i.exec(navigator.userAgent);if(m){var n=parseInt(m[2],16),s=n.toString(16);if(s.length<2)s="0"+s;document.getElementById("fw").innerHTML="Device FW: <b>"+m[1]+"."+s+"</b>";}}catch(e){}})();
 </script>
 <script>
 (function(){try{
   var st=document.getElementById("state"),act=document.getElementById("act"),fill=document.getElementById("fill");
   function render(){
     var c=st.className||"",t=st.textContent||"";
-    if(c.indexOf("bad")>=0){act.textContent="تعذّر التفعيل — إعادة المحاولة / Activation FAILED — retry";act.className="bad";fill.className="bad";}
-    else if(c.indexOf("ok")>=0){act.textContent="تم التفعيل / Activated";act.className="ok";fill.className="";}
-    else if(/reboot/i.test(t)){act.textContent="تم جزء من التفعيل — أعد تشغيل الجهاز / Partial — reboot needed";act.className="warn";fill.className="";}
-    else{act.textContent="جارٍ التفعيل… / Activating…";act.className="";fill.className="busy";}
+    if(c.indexOf("bad")>=0){act.textContent="Activation FAILED — retry";act.className="bad";fill.className="bad";}
+    else if(c.indexOf("ok")>=0){act.textContent="Activated";act.className="ok";fill.className="";}
+    else if(/reboot/i.test(t)){act.textContent="Partial — reboot needed";act.className="warn";fill.className="";}
+    else{act.textContent="Activating…";act.className="";fill.className="busy";}
   }
   new MutationObserver(render).observe(st,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]});
   render();

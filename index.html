@@ -1,111 +1,160 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" manifest="cache.appcache">
+<html lang="en" dir="ltr" manifest="cache.appcache">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RMIHARG — PS4 11.00–14.04</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Freakbob is calling…</title>
 <style>
-/* ============ RMIHARG v4 — freaky, dark, unhinged ============ */
-:root{--gold:#e8c15a;--gold2:#f6dc86;--ink:#000;--panel:rgba(13,13,13,.88);--track:#1a1a1a;--line:rgba(232,193,90,.38);--text:#f4ecd9;--muted:#a3926d;--bad:#ff6b5e;--ok:#58d68d}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--ink);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",sans-serif}
-body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:100vh;min-height:100dvh}
+
 /* === FREAKY BACKGROUND === */
 body::before{content:"";position:fixed;inset:0;z-index:0;background:
-  radial-gradient(ellipse 80% 60% at 20% 30%,rgba(180,0,255,.25),transparent 60%),
-  radial-gradient(ellipse 70% 80% at 80% 70%,rgba(255,0,80,.2),transparent 55%),
-  radial-gradient(ellipse 90% 50% at 50% 50%,rgba(0,255,180,.12),transparent 50%),
-  radial-gradient(circle at 60% 20%,rgba(255,200,0,.18),transparent 40%);
+  radial-gradient(ellipse 80% 60% at 20% 30%,rgba(180,0,255,.3),transparent 60%),
+  radial-gradient(ellipse 70% 80% at 80% 70%,rgba(255,0,80,.25),transparent 55%),
+  radial-gradient(ellipse 90% 50% at 50% 50%,rgba(0,255,180,.15),transparent 50%),
+  radial-gradient(circle at 50% 40%,rgba(200,180,0,.12),transparent 50%);
   animation:freakPulse 8s ease-in-out infinite alternate,freakShift 12s linear infinite;pointer-events:none}
 body::after{content:"";position:fixed;inset:0;z-index:0;
-  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.015) 2px,rgba(255,255,255,.015) 4px);
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.012) 2px,rgba(255,255,255,.012) 4px);
   animation:scanDrift 4s linear infinite;pointer-events:none}
 @keyframes freakPulse{0%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.15) rotate(2deg)}100%{opacity:.7;transform:scale(1.05) rotate(-1deg)}}
 @keyframes freakShift{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
 @keyframes scanDrift{0%{transform:translateY(0)}100%{transform:translateY(4px)}}
-main,footer{position:relative;z-index:1}
-/* === GLITCH BRAND === */
-.brand{position:relative}
-.brand::before,.brand::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden}
-.brand::before{color:rgba(255,0,80,.7);animation:glitch1 3s infinite linear alternate-reverse;clip-path:inset(20% 0 60% 0)}
-.brand::after{color:rgba(0,255,180,.7);animation:glitch2 2.5s infinite linear alternate;clip-path:inset(60% 0 10% 0)}
+
+/* === CALLER INFO (top) === */
+.top{position:relative;z-index:2;text-align:center;padding-top:max(60px,env(safe-area-inset-top,60px));flex:0 0 auto}
+.caller{font-size:36px;font-weight:300;letter-spacing:.02em;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.label{font-size:18px;color:rgba(255,255,255,.55);margin-top:4px;font-weight:400}
+
+/* === FW CHIP (subtle, below caller) === */
+.fw-info{margin-top:14px;font-size:13px;color:rgba(255,255,255,.35);letter-spacing:.04em}
+.fw-info b{color:rgba(255,255,255,.55)}
+.fw-info .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.06em;margin-left:6px;vertical-align:middle}
+.fw-info .pill.ok{background:rgba(88,214,141,.2);color:#58d68d}
+.fw-info .pill.warn{background:rgba(232,193,90,.2);color:#e8c15a}
+
+/* === MIDDLE ROW (Remind Me / Message) === */
+.mid{position:relative;z-index:2;display:flex;justify-content:center;gap:60px;flex:0 0 auto}
+.mid-btn{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:default;opacity:.7}
+.mid-icon{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center}
+.mid-icon svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mid-label{font-size:12px;color:rgba(255,255,255,.55);font-weight:400}
+
+/* === CALL BUTTONS (bottom) === */
+.bottom{position:relative;z-index:2;display:flex;justify-content:center;align-items:flex-end;gap:80px;padding-bottom:max(50px,calc(env(safe-area-inset-bottom,20px) + 30px));flex:0 0 auto}
+.call-btn{display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;border:none;background:none;padding:0;outline:none}
+.call-btn:active .circle{transform:scale(.92)}
+.circle{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:transform .12s ease}
+.circle svg{width:34px;height:34px;fill:#fff}
+.circle.red{background:#ff3b30;box-shadow:0 4px 24px rgba(255,59,48,.45)}
+.circle.green{background:#34c759;box-shadow:0 4px 24px rgba(52,199,89,.45);animation:ringPulse 2s ease-in-out infinite}
+@keyframes ringPulse{0%,100%{box-shadow:0 4px 24px rgba(52,199,89,.45)}50%{box-shadow:0 4px 36px rgba(52,199,89,.7),0 0 0 12px rgba(52,199,89,.12)}}
+.call-label{font-size:14px;color:rgba(255,255,255,.7);font-weight:400}
+
+/* === BOOT OVERLAY (hidden until Answer) === */
+#bootscreen{display:none;position:fixed;inset:0;z-index:10;background:#000;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#bootscreen.show{display:flex}
+#bootscreen .brand{font-size:28px;font-weight:800;color:#e8c15a;letter-spacing:.14em;position:relative;margin-bottom:6px}
+#bootscreen .brand::before,#bootscreen .brand::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden}
+#bootscreen .brand::before{color:rgba(255,0,80,.7);animation:glitch1 3s infinite linear alternate-reverse;clip-path:inset(20% 0 60% 0)}
+#bootscreen .brand::after{color:rgba(0,255,180,.7);animation:glitch2 2.5s infinite linear alternate;clip-path:inset(60% 0 10% 0)}
 @keyframes glitch1{0%,90%{transform:translate(0)}92%{transform:translate(-3px,1px)}94%{transform:translate(2px,-1px)}96%{transform:translate(-1px,2px)}100%{transform:translate(0)}}
 @keyframes glitch2{0%,88%{transform:translate(0)}90%{transform:translate(3px,-1px)}93%{transform:translate(-2px,1px)}96%{transform:translate(1px,-2px)}100%{transform:translate(0)}}
-main{width:min(470px,calc(100% - 30px));max-width:470px;margin:0 auto 26px;padding:26px 22px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:16px}
-.brand{margin:0;font-size:26px;font-weight:800;color:var(--gold);letter-spacing:.14em}
-.sub{margin:2px 0 18px;font-size:12px;color:var(--muted);letter-spacing:.08em}
-.sec{font-size:15px;margin:0 0 14px;color:var(--muted);font-weight:600}
-/* device row */
-.fwrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:2px 0 14px}
-#fwchip{font-size:30px;font-weight:800;color:var(--gold2);padding:4px 16px;border:1px solid var(--line);border-radius:12px;background:#050505;text-shadow:0 0 14px rgba(232,193,90,.35)}
-.pill{padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:#050505;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.04em}
-.pill.ok{color:var(--ok);border-color:rgba(88,214,141,.45)}
-.pill.warn{color:var(--gold2)}
-/* option cards */
-#opts{display:flex;flex-direction:column;gap:12px;margin:4px 0 6px}
-.opt{display:block;width:100%;padding:15px 14px;border-radius:14px;border:1px solid var(--line);background:#050505;color:var(--text);text-align:center;cursor:pointer;font:inherit}
-.opt:hover{border-color:var(--gold)}
-.opt .o{display:block;font-size:12px;color:var(--muted);letter-spacing:.1em;margin-bottom:7px;font-weight:700}
-.opt .r{display:block;font-size:22px;font-weight:800;color:var(--gold2);letter-spacing:.03em}
-.opt .d{display:block;font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.55}
-.opt .d b{color:var(--gold)}
-.opt .tag{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.05em}
-.opt.hot{border-color:var(--gold);box-shadow:0 0 18px rgba(232,193,90,.28)}
-.opt.hot .tag{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#000}
-.opt .tag.alt{border:1px solid var(--line);color:var(--muted);background:transparent}
-/* boot area (hidden until a choice) */
-#bootbox{display:none;margin-top:4px}
-.bar{margin:14px auto 0;width:100%;height:20px;border-radius:10px;background:var(--track);border:1px solid var(--line);overflow:hidden}
-#fill{height:100%;width:0%;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 10px rgba(232,193,90,.45);transition:width .22s linear}
-#fill.busy{width:100%;background:repeating-linear-gradient(45deg,var(--gold2) 0 12px,var(--gold) 12px 24px);animation:slide 1s linear infinite}
+#bootscreen .sub{font-size:12px;color:#a3926d;letter-spacing:.08em;margin-bottom:20px}
+.bar{width:min(320px,80%);height:16px;border-radius:8px;background:#1a1a1a;border:1px solid rgba(232,193,90,.38);overflow:hidden}
+#fill{height:100%;width:0%;background:linear-gradient(180deg,#f6dc86,#e8c15a);box-shadow:0 0 10px rgba(232,193,90,.45);transition:width .22s linear}
+#fill.busy{width:100%;background:repeating-linear-gradient(45deg,#f6dc86 0 12px,#e8c15a 12px 24px);animation:slide 1s linear infinite}
 @keyframes slide{from{background-position:0 0}to{background-position:24px 0}}
-#pct{font-size:20px;font-weight:800;color:var(--gold);margin:10px 0 2px}
-#pct span{color:var(--muted);font-size:13px;font-weight:400}
-#state{font-size:15px;color:var(--text);min-height:21px;margin:2px 0 0}
-#state.warn{color:var(--gold2)}#state.ok{color:var(--ok)}#state.bad{color:var(--bad)}
-#tap{display:none;margin:16px 0 0;padding:12px 20px;border-radius:12px;border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#000;font-size:15px;font-weight:800;text-align:center}
-footer{width:100%;padding:14px 0;color:var(--muted);font-size:12px;text-align:center}
-footer b{color:var(--gold)}
+#pct{font-size:18px;font-weight:800;color:#e8c15a;margin:10px 0 2px}
+#state{font-size:14px;color:#f4ecd9;min-height:20px}
+#state.warn{color:#f6dc86}#state.ok{color:#58d68d}#state.bad{color:#ff6b5e}
+#tap{display:none;margin:16px 0 0;padding:12px 20px;border-radius:12px;border:1px solid #e8c15a;background:linear-gradient(180deg,#f6dc86,#e8c15a);color:#000;font-size:15px;font-weight:800;cursor:pointer}
+
+/* === CHAIN PICKER (if fw unknown) === */
+#picker{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#picker.show{display:flex}
+#picker h2{font-size:20px;font-weight:600;color:#f4ecd9;margin-bottom:8px}
+.pick-btn{width:min(340px,85%);padding:18px 16px;border-radius:16px;border:1px solid rgba(232,193,90,.38);background:rgba(13,13,13,.88);color:#f4ecd9;text-align:center;cursor:pointer;font:inherit}
+.pick-btn:hover{border-color:#e8c15a}
+.pick-btn .o{display:block;font-size:11px;color:#a3926d;letter-spacing:.1em;font-weight:700;margin-bottom:4px}
+.pick-btn .r{display:block;font-size:20px;font-weight:800;color:#f6dc86;letter-spacing:.03em}
+.pick-btn .d{display:block;font-size:12px;color:#a3926d;margin-top:6px}
 </style>
 </head>
 <body>
-<main>
-  <h1 class="brand" data-text="RMIHARG">RMIHARG</h1>
-  <p class="sub">PS4 • 11.00 – 14.04 • اختر مسار التفعيل — pick your chain</p>
-  <h2 class="sec">إصدار الجهاز — Device Version</h2>
-  <div class="fwrow"><div id="fwchip">—</div></div>
-  <div class="fwrow" id="pills"></div>
 
-  <div id="opts">
-    <button class="opt" id="optA" type="button">
-      <span class="o">الخيار ١ — OPTION 1</span>
-      <span class="r">11.00 ← 13.00</span>
-      <span class="d">سلسلة GOLD الأصلية — poops افتراضياً، و lapse عبر <b>index.html?bug=lapse</b></span>
-      <span class="tag">اختيار السلسلة الذهبية</span>
-    </button>
-    <button class="opt" id="optB" type="button">
-      <span class="o">الخيار ٢ — OPTION 2</span>
-      <span class="r">13.02 ← 14.04</span>
-      <span class="d">السلسلة الجديدة (663) — تعديل 13.02 وما فوق حتى 14.04</span>
-      <span class="tag">اختيار السلسلة الجديدة</span>
-    </button>
-  </div>
+<!-- CALLER INFO -->
+<div class="top">
+  <div class="caller">Freakbob</div>
+  <div class="label">mobile</div>
+  <div class="fw-info" id="fwinfo"></div>
+</div>
 
-  <div id="bootbox">
-    <div class="bar"><div id="fill"></div></div>
-    <div id="pct"><span id="sub">جارٍ التجهيز… / Preparing…</span></div>
-    <div id="state"></div>
-    <div id="tap"></div>
+<!-- MIDDLE ROW -->
+<div class="mid">
+  <div class="mid-btn">
+    <div class="mid-icon">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <div class="mid-label">Remind Me</div>
   </div>
-</main>
-<footer>RMIHARG V4 • 11.00 – 14.04</footer>
+  <div class="mid-btn">
+    <div class="mid-icon">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </div>
+    <div class="mid-label">Message</div>
+  </div>
+</div>
+
+<!-- CALL BUTTONS -->
+<div class="bottom">
+  <button class="call-btn" id="btnDecline" type="button">
+    <div class="circle red">
+      <svg viewBox="0 0 24 24"><path d="M23.7 16.8c-3.1-2.1-6.6-3.3-10.3-3.5h-2.8C7.3 13.5 3.8 14.7.7 16.8c-.5.3-.7.9-.7 1.4 0 .5.2 1 .6 1.3l2.4 2.4c.4.4.9.6 1.4.6.5 0 1-.2 1.4-.6l2.6-2.6c.3-.3.5-.8.5-1.3 0-.4-.1-.8-.4-1.1-.3-.3-.3-.6-.1-.9.6-.6 1.4-1 2.3-1.2h2.4c.9.2 1.7.6 2.3 1.2.2.3.2.6-.1.9-.3.3-.4.7-.4 1.1 0 .5.2.9.5 1.3l2.6 2.6c.4.4.9.6 1.4.6s1-.2 1.4-.6l2.4-2.4c.4-.4.6-.8.6-1.3 0-.5-.2-1.1-.7-1.4z" transform="rotate(135 12 12)"/></svg>
+    </div>
+    <div class="call-label">Decline</div>
+  </button>
+  <button class="call-btn" id="btnAnswer" type="button">
+    <div class="circle green">
+      <svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.1 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7 12.9 12.9 0 0 0 .7 2.8 2 2 0 0 1-.5 2.1L8 9.7a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5 12.9 12.9 0 0 0 2.8.7 2 2 0 0 1 1.7 2z"/></svg>
+    </div>
+    <div class="call-label">Answer</div>
+  </button>
+</div>
+
+<!-- BOOT OVERLAY (after answering) -->
+<div id="bootscreen">
+  <div class="brand" data-text="RMIHARG">RMIHARG</div>
+  <div class="sub">PS4 11.00 – 14.04</div>
+  <div class="bar"><div id="fill"></div></div>
+  <div id="pct"><span id="sub2">Connecting…</span></div>
+  <div id="state"></div>
+  <div id="tap"></div>
+</div>
+
+<!-- CHAIN PICKER (if firmware not detected) -->
+<div id="picker">
+  <h2>Pick your chain</h2>
+  <button class="pick-btn" id="pickA" type="button">
+    <span class="o">OPTION 1</span>
+    <span class="r">11.00 – 13.00</span>
+    <span class="d">Original GOLD chain</span>
+  </button>
+  <button class="pick-btn" id="pickB" type="button">
+    <span class="o">OPTION 2</span>
+    <span class="r">13.02 – 14.04</span>
+    <span class="d">New chain (663)</span>
+  </button>
+</div>
 
 <script>
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var fill = $("fill"), pct = $("pct"), sub = $("sub"), st = $("state"), fwchip = $("fwchip"), pills = $("pills"), tap = $("tap");
-  var opts = $("opts"), bootbox = $("bootbox"), optA = $("optA"), optB = $("optB");
+  var fill = $("fill"), st = $("state"), tap = $("tap"), sub2 = $("sub2"), pct = $("pct");
+  var bootscreen = $("bootscreen"), picker = $("picker");
   var params = new URLSearchParams(location.search);
   var GONE = false, LAUNCHED = false, RETRIED = false, WATCHDOG = null;
   var target = "";
@@ -117,94 +166,107 @@ footer b{color:var(--gold)}
   }
   function busy() { fill.style.width = "100%"; fill.classList.add("busy"); pct.textContent = ""; }
   function say(t, cls) { st.textContent = t; st.className = cls || ""; }
-  function subOnly(t) { sub.textContent = t; }
+  function subOnly(t) { sub2.textContent = t; }
 
-  /* ---------- firmware detection (same hex-minor rule as the chains) ---------- */
+  /* ---------- firmware detection ---------- */
   var KEY = "", FWNUM = 0, m = /PlayStation\s+4[\/ ](\d+)\.(\d+)/i.exec(navigator.userAgent);
   if (m) {
     var minor = parseInt(m[2], 16), ms = minor.toString(16);
     if (ms.length < 2) ms = "0" + ms;
     KEY = m[1] + "." + ms; FWNUM = parseInt(m[1], 10) * 100 + minor;
   }
-  if (params.get("fw")) { KEY = params.get("fw"); FWNUM = parseInt(KEY.replace(".", ""), 10); } // ?fw=13.00 override for testing
-  fwchip.textContent = KEY ? KEY : "??";
-  var KNOWN = { "11.00": 1, "11.50": 1, "12.00": 1, "12.02": 1, "12.50": 1, "12.52": 1, "13.00": 1, "13.02": 1, "13.04": 1, "13.50": 1, "13.52": 1, "14.04": 1 };
-  var pill = document.createElement("div");
-  pill.className = "pill" + (KNOWN[KEY] ? " ok" : " warn");
-  pill.textContent = KNOWN[KEY] ? "مدعوم — SUPPORTED" : "غير مُتحقَّق — UNVERIFIED";
-  pills.appendChild(pill);
+  if (params.get("fw")) { KEY = params.get("fw"); FWNUM = parseInt(KEY.replace(".", ""), 10); }
 
-  /* ---------- selector ---------- */
-  var bug = params.get("bug") === "lapse" ? "lapse" : "poops";
-  var prefer = (function () { try { return sessionStorage.getItem("pz_opt"); } catch (e) { return null; } })();
-  var recommend = FWNUM ? (FWNUM >= 1302 ? "B" : "A") : null;
-  // 14.04 only supports lapse chain
-  if (FWNUM >= 1400) bug = "lapse";
-  var lastHot = null;
-
-  function markHot(key, why) {
-    if (lastHot) { lastHot.classList.remove("hot"); lastHot.querySelector(".tag").classList.add("alt"); lastHot.querySelector(".tag").textContent = lastHot._label; }
-    var el = key === "A" ? optA : optB;
-    el.classList.add("hot");
-    var tag = el.querySelector(".tag");
-    el._label = tag.textContent;
-    tag.classList.remove("alt");
-    tag.textContent = "✦ " + why;
-    lastHot = el;
+  var KNOWN = { "11.00":1,"11.50":1,"12.00":1,"12.02":1,"12.50":1,"12.52":1,"13.00":1,"13.02":1,"13.04":1,"13.50":1,"13.52":1,"14.04":1 };
+  var fwinfo = $("fwinfo");
+  if (KEY) {
+    var pillCls = KNOWN[KEY] ? "ok" : "warn";
+    var pillTxt = KNOWN[KEY] ? "SUPPORTED" : "UNVERIFIED";
+    fwinfo.innerHTML = "FW: <b>" + KEY + "</b> <span class='pill " + pillCls + "'>" + pillTxt + "</span>";
   }
-  if (prefer === "A") markHot("A", "اختيارك السابق — your last pick");
-  else if (prefer === "B") markHot("B", "اختيارك السابق — your last pick");
-  else if (recommend) markHot(recommend, "مناسب لجهازك — RECOMMENDED");
 
-  var chainPill = document.createElement("div");
-  chainPill.className = "pill";
-  chainPill.textContent = "CHAIN: " + (bug === "lapse" ? "LAPSE" : "POOPS") + " / 663";
-  pills.appendChild(chainPill);
+  /* ---------- chain logic ---------- */
+  var bug = params.get("bug") === "lapse" ? "lapse" : "poops";
+  if (FWNUM >= 1400) bug = "lapse";
 
-  var choose = function (key) {
+  function resolveTarget(key) {
+    return key === "A"
+      ? (bug === "lapse" ? "run_lapse.html?ui=3" : "run_poops.html?ui=3")
+      : "jb.html";
+  }
+
+  /* ---------- DECLINE = close ---------- */
+  $("btnDecline").addEventListener("click", function () {
+    try { window.close(); } catch (e) {}
+    // fallback: if window.close() doesn't work (not opened by script), navigate to blank
+    setTimeout(function () { document.body.innerHTML = "<div style='display:flex;align-items:center;justify-content:center;height:100vh;color:#666;font:18px system-ui'>Call ended</div>"; }, 300);
+  }, false);
+
+  /* ---------- ANSWER = run jailbreak ---------- */
+  $("btnAnswer").addEventListener("click", function () {
     if (GONE) return;
     GONE = true;
-    try { sessionStorage.setItem("pz_opt", key); } catch (e) {}
-    target = key === "A"
-      ? (bug === "lapse" ? "run_lapse.html?ui=3" : "run_poops.html?ui=3")   // exact cache-manifest URLs
-      : "jb.html";
-    opts.style.display = "none";
-    bootbox.style.display = "block";
+
+    // auto-detect chain from firmware
+    if (FWNUM >= 1302) {
+      target = resolveTarget("B");
+      showBoot();
+    } else if (FWNUM > 0) {
+      target = resolveTarget("A");
+      showBoot();
+    } else {
+      // firmware unknown (not on PS4 browser) — show picker
+      picker.classList.add("show");
+    }
+  }, false);
+
+  /* ---------- picker buttons ---------- */
+  $("pickA").addEventListener("click", function () {
+    target = resolveTarget("A");
+    picker.classList.remove("show");
+    showBoot();
+  }, false);
+  $("pickB").addEventListener("click", function () {
+    target = resolveTarget("B");
+    picker.classList.remove("show");
+    showBoot();
+  }, false);
+
+  function showBoot() {
+    bootscreen.classList.add("show");
     say("", "");
     boot();
-  };
-  optA.addEventListener("click", function () { choose("A"); }, false);
-  optB.addEventListener("click", function () { choose("B"); }, false);
+  }
 
   function go(why) {
     if (LAUNCHED) return;
     LAUNCHED = true;
     if (WATCHDOG) clearTimeout(WATCHDOG);
-    say(why || "جارٍ التفعيل… / Activating…", "ok");
+    say(why || "Activating…", "ok");
     try { location.replace(target); } catch (e) { location.href = target; }
   }
 
-  /* ---------- offline-cache orchestration (fast, self-healing) ---------- */
+  /* ---------- offline-cache orchestration ---------- */
   var ac = window.applicationCache;
   var MEM = (function () { try { sessionStorage.setItem("__pz", "1"); sessionStorage.removeItem("__pz"); return true; } catch (e) { return false; } })();
 
   function showTap(t) { tap.style.display = "block"; tap.textContent = t; say(t, "warn"); }
 
-  function reloadIndex() {                                // reload index itself: URL must stay exactly index.html for cache match
+  function reloadIndex() {
     var q = location.search.replace(/[?&]r=\d+/g, "");
     try { location.replace(location.pathname + q); } catch (e) { location.href = location.pathname + q; }
   }
 
-  function doSwap() {                                     // cache ready -> swap + one auto reload, then manual prompt
+  function doSwap() {
     try { ac.swapCache(); } catch (e) {}
     var n = MEM ? (parseInt(sessionStorage.getItem("pz_n") || "0", 10) + 1) : 9;
     if (MEM && n < 3) {
       try { sessionStorage.setItem("pz_n", String(n)); } catch (e) {}
-      subOnly("تم التحديث — إعادة الفتح تلقائيًا… / Updated — reloading…");
+      subOnly("Updated — reloading…");
       say("", "");
       setTimeout(reloadIndex, 150);
     } else {
-      showTap("تم تحديث الكاش — انقر أو اضغط X للاستمرار • Cache updated — tap / press X");
+      showTap("Cache updated — tap to continue");
       tap.addEventListener("click", reloadIndex, false);
       window.addEventListener("keydown", reloadIndex, false);
     }
@@ -214,51 +276,51 @@ footer b{color:var(--gold)}
     if (LAUNCHED) return;
     if (!RETRIED) {
       RETRIED = true;
-      try { if (ac.status !== ac.IDLE && ac.status !== ac.UPDATEREADY) { ac.update(); subOnly("إعادة المحاولة… / Retrying…"); return; } } catch (e) {}
+      try { if (ac.status !== ac.IDLE && ac.status !== ac.UPDATEREADY) { ac.update(); subOnly("Retrying…"); return; } } catch (e) {}
     }
-    subOnly("تشغيل مباشر (تعذّر الكاش) • Running online — cache unavailable");
+    subOnly("Running online");
     say("", "warn");
-    setTimeout(function () { go(""); }, 2600);            // never block the user
+    setTimeout(function () { go(""); }, 2600);
   }
 
   function arm() {
-    subOnly("جارٍ تحميل ملفات التشغيل بدون إنترنت… / Downloading offline files…");
+    subOnly("Downloading offline files…");
     busy(); say("", "");
 
-    ac.addEventListener("downloading", function () { subOnly("جارٍ تحميل ملفات التشغيل بدون إنترنت… / Downloading offline files…"); busy(); }, false);
+    ac.addEventListener("downloading", function () { subOnly("Downloading offline files…"); busy(); }, false);
     ac.addEventListener("progress", function (e) {
-      if (e && e.total) { setFill((e.loaded / e.total) * 100); subOnly("جارٍ التحميل… / Downloading…"); }
+      if (e && e.total) { setFill((e.loaded / e.total) * 100); subOnly("Downloading…"); }
     }, false);
     ac.addEventListener("cached", doSwap, false);
     ac.addEventListener("updateready", doSwap, false);
-    ac.addEventListener("noupdate", function () { go("جاهز — جارٍ الإقلاع… / Ready — launching…"); }, false);
+    ac.addEventListener("noupdate", function () { go("Ready — launching…"); }, false);
     ac.addEventListener("error", function () { failSafe("error"); }, false);
     ac.addEventListener("obsolete", function () { failSafe("obsolete"); }, false);
 
-    WATCHDOG = setTimeout(function () {                    // nothing fired in time: never hang, just go online
-      subOnly("متابعة تلقائية — تشغيل مباشر • Auto-continue — running"); say("", "warn"); go("");
+    WATCHDOG = setTimeout(function () {
+      subOnly("Auto-continue"); say("", "warn"); go("");
     }, 45000);
 
-    setTimeout(function () {                               // belt & braces: status may flip mid-setup
+    setTimeout(function () {
       if (LAUNCHED) return;
       try {
-        if (ac.status === ac.IDLE) { clearTimeout(WATCHDOG); go("جاهز — جارٍ الإقلاع… / Ready — launching…"); }
+        if (ac.status === ac.IDLE) { clearTimeout(WATCHDOG); go("Ready — launching…"); }
         else if (ac.status === ac.UPDATEREADY) { clearTimeout(WATCHDOG); doSwap(); }
       } catch (e) {}
     }, 250);
   }
 
   function boot() {
-    if (navigator.onLine === false) {                      // offline: cache must already be in place, launch right away
-      subOnly("وضع الأوفلاين / OFFLINE MODE"); say("", "warn");
+    if (navigator.onLine === false) {
+      subOnly("OFFLINE MODE"); say("", "warn");
       go(""); return;
     }
     try {
-      if (!ac || !document.documentElement.hasAttribute("manifest")) { say("", "warn"); go(""); return; }   // no cache support: direct online run
-      if (ac.status === ac.IDLE)          { go("جاهز — جارٍ الإقلاع… / Ready — launching…"); return; }      // cached already: zero delay
-      if (ac.status === ac.UPDATEREADY)   { doSwap(); return; }                                              // new manifest waiting
-      if (ac.status === ac.CHECKING || ac.status === ac.DOWNLOADING) { arm(); return; }                       // first run: show progress
-      arm();                                                                                                  // OBSOLETE/UNCACHED/other: try update
+      if (!ac || !document.documentElement.hasAttribute("manifest")) { say("", "warn"); go(""); return; }
+      if (ac.status === ac.IDLE)        { go("Ready — launching…"); return; }
+      if (ac.status === ac.UPDATEREADY) { doSwap(); return; }
+      if (ac.status === ac.CHECKING || ac.status === ac.DOWNLOADING) { arm(); return; }
+      arm();
     } catch (err) { go(""); }
   }
 })();
