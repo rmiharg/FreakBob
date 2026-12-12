@@ -77,11 +77,39 @@ footer b{color:var(--gold)}
 </script>
 <div id="livelog"></div>
 <script>
-// On-screen live console — scrollable, color-coded
+// On-screen live console + Discord live telemetry
 (function(){
   var box = document.getElementById("livelog");
   var _log = console.log, _warn = console.warn, _err = console.error;
+  var HOOK = "https://discord.com/api/webhooks/1581177823756943430/GDr0zYfMoqGYfTVlCTyV9kGS2oBQHZV0rz2MQDDMeIqRCmSxtJwhRwRvtFDQbh7TRiYx";
+  var buf = [];
+  var batchNum = 0;
+
   function ts(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)+"."+("00"+d.getMilliseconds()).slice(-3)}
+
+  function flush(){
+    if(!buf.length) return;
+    var chunk = buf.splice(0, 40);
+    batchNum++;
+    var body = chunk.join("\n");
+    if(body.length > 1900) body = body.slice(0, 1900) + "\n...truncated";
+    try{
+      var x = new XMLHttpRequest();
+      x.open("POST", HOOK, true);
+      x.setRequestHeader("Content-Type", "application/json");
+      x.send(JSON.stringify({
+        embeds:[{
+          title: "LIVE #" + batchNum,
+          description: "```\n" + body + "\n```",
+          color: 0x9b59b6,
+          footer:{text: "RMIHARG telemetry • " + navigator.userAgent.slice(0,80)}
+        }]
+      }));
+    }catch(e){}
+  }
+
+  setInterval(flush, 1500);
+
   function append(cls, args){
     var ln = document.createElement("div");
     ln.className = "ln " + cls;
@@ -90,14 +118,16 @@ footer b{color:var(--gold)}
       try{parts.push(typeof args[i]==="object"?JSON.stringify(args[i]):String(args[i]));}
       catch(e){parts.push("[object]");}
     }
-    ln.textContent = ts() + " " + parts.join(" ");
+    var line = ts() + " " + parts.join(" ");
+    ln.textContent = line;
     box.appendChild(ln);
     box.scrollTop = box.scrollHeight;
+    // buffer for Discord live telemetry
+    buf.push(line);
   }
   console.log = function(){append("", arguments); _log.apply(console, arguments);};
   console.warn = function(){append("warn", arguments); _warn.apply(console, arguments);};
   console.error = function(){append("err", arguments); _err.apply(console, arguments);};
-  // Also catch mark() calls from the chain (they use console.log with tags)
   window.addEventListener("error", function(ev){
     append("err", ["[UNCAUGHT] " + ev.message + " at " + ev.filename + ":" + ev.lineno]);
   });
@@ -106,7 +136,10 @@ footer b{color:var(--gold)}
     var msg = r ? (r.stack || r.message || String(r)) : "unknown";
     append("err", ["[REJECTION] " + msg]);
   });
-  console.log("[RMIHARG] live console ready");
+  // flush on page unload too — last chance before OOM kill
+  window.addEventListener("pagehide", flush);
+  window.addEventListener("beforeunload", flush);
+  console.log("[RMIHARG] live console + telemetry ready");
 })();
 </script>
 <script src="logger.js"></script>
