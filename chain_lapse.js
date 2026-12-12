@@ -41,21 +41,35 @@ function terse(s) {
     return s;
 }
 function mark(tag, detail) {
-    detail = terse(detail);
-    lines.push(tag + (detail == null || detail === "" ? "" : "  " + detail));
-    const esc = function (t) {
-        return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-                        .replace(/>/g, "&gt;");
-    };
-    outEl.innerHTML = lines.map(function (l) {
-        l = esc(l);
-        const c = /FAIL|ERROR|THREW|MISMATCH|WRONG|MISSING|TIMEOUT|NOT-FOUND/i.test(l) ? "bad"
-                : /SKIP|GAP|WOULD-HAVE-WON|WARN/i.test(l) ? "warn"
-                : /OK|PROVEN|READY|pass|BASELINE/i.test(l) ? "ok" : "";
-        return c ? '<span class="' + c + '">' + l + "</span>" : l;
-    }).join("\n");
-    outEl.scrollTop = outEl.scrollHeight;
-    post(tag, detail);
+    console.log("[RMIHARG] mark() ENTER tag=" + tag);
+    try {
+        detail = terse(detail);
+        console.log("[RMIHARG] mark() terse OK");
+        lines.push(tag + (detail == null || detail === "" ? "" : "  " + detail));
+        console.log("[RMIHARG] mark() push OK, lines=" + lines.length);
+        var esc = function (t) {
+            return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                            .replace(/>/g, "&gt;");
+        };
+        if (outEl) {
+            outEl.innerHTML = lines.map(function (l) {
+                l = esc(l);
+                var c = /FAIL|ERROR|THREW|MISMATCH|WRONG|MISSING|TIMEOUT|NOT-FOUND/i.test(l) ? "bad"
+                        : /SKIP|GAP|WOULD-HAVE-WON|WARN/i.test(l) ? "warn"
+                        : /OK|PROVEN|READY|pass|BASELINE/i.test(l) ? "ok" : "";
+                return c ? '<span class="' + c + '">' + l + "</span>" : l;
+            }).join("\n");
+            outEl.scrollTop = outEl.scrollHeight;
+            console.log("[RMIHARG] mark() DOM OK");
+        } else {
+            console.warn("[RMIHARG] mark() outEl is null, skipping DOM");
+        }
+        post(tag, detail);
+        console.log("[RMIHARG] mark() post OK");
+    } catch (markErr) {
+        console.error("[RMIHARG] mark() THREW: " + markErr.name + ": " + markErr.message);
+        if (markErr.stack) console.error("[RMIHARG] mark() STACK: " + markErr.stack);
+    }
 }
 function displayStatus(c) {
     return c === "bad" ? "Activation FAILED" : c === "ok" ? "Activated" : "Activating…";
@@ -216,7 +230,12 @@ function makeRpc(worker) {
     let p = null, sc = null, stubOf = null;
     try {
         console.log("[RMIHARG] async IIFE entered");
-        mark("CHAIN-START", "lapse chain entry -- modules loaded");
+        console.log("[RMIHARG] about to call mark(CHAIN-START)...");
+        try { mark("CHAIN-START", "lapse chain entry -- modules loaded"); } catch(markE) {
+            console.error("[RMIHARG] mark(CHAIN-START) outer catch: " + markE.name + ": " + markE.message);
+            if(markE.stack) console.error("[RMIHARG] mark stack: " + markE.stack);
+        }
+        console.log("[RMIHARG] mark(CHAIN-START) returned OK");
         const params = new URLSearchParams(location.search);
 
         const fwResolved = offsetsFor(navigator.userAgent);
