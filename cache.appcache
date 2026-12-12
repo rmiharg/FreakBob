@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v23 (2026-12-12) — 300ms flush catches tail lines
+# RMIHARG offline cache v24 (2026-12-12) — immediate sendBeacon every line
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
