@@ -1,7 +1,14 @@
 // logger.js — RMIHARG crash reporter
 // captures console output + chain state, on failure:
-//   1. POSTs to /api/log (self-hosted via serve.py)
-//   2. shows "Copy Log" + "Download Log" buttons — no login required
+//   1. Auto-sends to Discord webhook (no login, no interaction)
+//   2. POSTs to /api/log (self-hosted via serve.py)
+//   3. Shows status bar — tester does nothing, crash data just appears in your Discord
+//
+// CONFIG: set your Discord webhook URL below
+var RMIHARG_WEBHOOK = "";
+// ^^^ paste your Discord webhook URL between the quotes
+// create one: Discord > Server Settings > Integrations > Webhooks > New Webhook > Copy URL
+
 (function () {
   "use strict";
   var LOG = [];
@@ -77,28 +84,48 @@
     };
   }
 
-  function buildReport(info) {
-    var r = "RMIHARG Crash Report\n";
-    r += "====================\n\n";
-    r += "Page:     " + info.page + "\n";
-    r += "Firmware: " + info.fw + "\n";
-    r += "Time:     " + info.time + "\n";
-    r += "Status:   " + info.act + "\n";
-    r += "State:    " + info.state + "\n";
-    r += "UA:       " + info.ua + "\n\n";
-    r += "Console Log\n";
-    r += "-----------\n";
-    r += info.log.join("\n") + "\n";
-    return r;
+  /* ---- send to Discord webhook ---- */
+  function sendToDiscord(info, callback) {
+    if (!RMIHARG_WEBHOOK) { if (callback) callback(false); return; }
+
+    // build a compact log block (Discord max message is 2000 chars, so trim)
+    var logText = info.log.slice(-40).join("\n");
+    if (logText.length > 1400) logText = logText.slice(-1400);
+
+    var msg = {
+      username: "RMIHARG Crash Reporter",
+      embeds: [{
+        title: "Crash Report — " + info.fw,
+        color: 0xff6b5e,
+        fields: [
+          { name: "Page",     value: "`" + info.page + "`", inline: true },
+          { name: "Firmware", value: info.fw,                inline: true },
+          { name: "Status",   value: info.act || "—",        inline: true },
+          { name: "State",    value: info.state || "—",      inline: true },
+          { name: "Time",     value: info.time,              inline: false },
+          { name: "UA",       value: "`" + info.ua.slice(0, 200) + "`", inline: false },
+          { name: "Console (last 40 lines)", value: "```\n" + logText + "\n```", inline: false }
+        ],
+        footer: { text: "RMIHARG auto-report — no tester action needed" }
+      }]
+    };
+
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", RMIHARG_WEBHOOK, true);
+      xhr.setRequestHeader("Content-Type", "application/json");
+      xhr.onload = function () { if (callback) callback(xhr.status >= 200 && xhr.status < 300); };
+      xhr.onerror = function () { if (callback) callback(false); };
+      xhr.send(JSON.stringify(msg));
+    } catch (e) { if (callback) callback(false); }
   }
 
   /* ---- show reporter UI ---- */
   function showReporter() {
     SHOWN = true;
     var info = collectInfo();
-    var report = buildReport(info);
 
-    // 1. try POST to self-hosted server (silent, no login)
+    // 1. try POST to self-hosted server
     try {
       var xhr = new XMLHttpRequest();
       xhr.open("POST", "/api/log", true);
@@ -106,13 +133,12 @@
       xhr.send(JSON.stringify(info));
     } catch (e) {}
 
-    // 2. overlay — copy + download, no GitHub login needed
+    // 2. auto-send to Discord — tester does nothing
+    var statusText = RMIHARG_WEBHOOK ? "Sending crash report…" : "Jailbreak failed";
+
     var ov = document.createElement("div");
     ov.id = "crashreporter";
-    ov.innerHTML =
-      '<div style="color:#ff6b5e;font-size:15px;font-weight:800;margin-bottom:12px">Jailbreak failed — grab the crash log</div>' +
-      '<button id="cr_copy" style="display:inline-block;padding:10px 22px;border-radius:10px;background:#b366ff;color:#fff;font-weight:700;font-size:14px;border:none;cursor:pointer;margin:0 6px">Copy Log</button>' +
-      '<button id="cr_dl" style="display:inline-block;padding:10px 22px;border-radius:10px;background:#222;color:#fff;font-weight:700;font-size:14px;border:1px solid #444;cursor:pointer;margin:0 6px">Download Log</button>';
+    ov.innerHTML = '<div id="cr_msg" style="color:#ff6b5e;font-size:15px;font-weight:800">' + statusText + '</div>';
 
     var s = ov.style;
     s.position = "fixed"; s.bottom = "0"; s.left = "0"; s.right = "0"; s.zIndex = "9999";
@@ -121,41 +147,19 @@
     s.backdropFilter = "blur(10px)"; s.webkitBackdropFilter = "blur(10px)";
     document.body.appendChild(ov);
 
-    // copy button
-    document.getElementById("cr_copy").addEventListener("click", function () {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(report).then(function () {
-            document.getElementById("cr_copy").textContent = "Copied!";
-          });
-        } else {
-          var ta = document.createElement("textarea");
-          ta.value = report; ta.style.cssText = "position:fixed;left:-9999px";
-          document.body.appendChild(ta); ta.select();
-          document.execCommand("copy");
-          ta.remove();
-          document.getElementById("cr_copy").textContent = "Copied!";
+    if (RMIHARG_WEBHOOK) {
+      sendToDiscord(info, function (ok) {
+        var el = document.getElementById("cr_msg");
+        if (el) {
+          if (ok) {
+            el.textContent = "Crash report sent — reboot & retry";
+            el.style.color = "#58d68d";
+          } else {
+            el.textContent = "Report failed to send — reboot & retry";
+          }
         }
-      } catch (e) { document.getElementById("cr_copy").textContent = "Failed"; }
-    });
-
-    // download button
-    document.getElementById("cr_dl").addEventListener("click", function () {
-      try {
-        var blob = new Blob([report], { type: "text/plain" });
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement("a");
-        a.href = url;
-        a.download = "rmiharg_crash_" + info.fw + "_" + info.time.replace(/[:.]/g, "-").slice(0, 19) + ".txt";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        document.getElementById("cr_dl").textContent = "Downloaded!";
-      } catch (e) {
-        document.getElementById("cr_dl").textContent = "Failed";
-      }
-    });
+      });
+    }
   }
 
   /* ---- init ---- */
@@ -170,6 +174,13 @@
     getLog:   function () { return LOG.slice(); },
     getInfo:  collectInfo,
     report:   showReporter,
-    dump:     function () { return buildReport(collectInfo()); }
+    dump:     function () {
+      var info = collectInfo();
+      var r = "RMIHARG Crash Report\n====================\n\n";
+      r += "Page: " + info.page + "\nFirmware: " + info.fw + "\nTime: " + info.time + "\n";
+      r += "Status: " + info.act + "\nState: " + info.state + "\nUA: " + info.ua + "\n\n";
+      r += "Console Log\n-----------\n" + info.log.join("\n") + "\n";
+      return r;
+    }
   };
 })();
