@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# PhantomHEN offline cache v4 (2026-12-11) — MERGED: GOLD 11.00-13.00 + NEW 13.02-14.04
+# RMIHARG offline cache v5 (2026-12-11) — MERGED: GOLD 11.00-13.00 + NEW 13.02-14.04
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
@@ -30,6 +30,7 @@ mem.js
 int64.js
 ps4_offsets.js
 rpc_worker.js
+logger.js
 logo_playzone.png
 payload.bin
 patches/1100.bin
