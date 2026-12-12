@@ -373,6 +373,7 @@ function makeRpc(worker) {
         ];
         const G = {};
         let fatal = false, gated = 0;
+        mark("GADGET-VERIFY-START", GADGETS.length + " gadgets");
         for (let i = 0; i < GADGETS.length; ++i) {
             const name = GADGETS[i][0], rva = GADGETS[i][1], want = GADGETS[i][2];
             const rebasable = GADGETS[i][3], required = GADGETS[i][4];
@@ -401,6 +402,7 @@ function makeRpc(worker) {
                     + hexBytes(r.got) + " want " + hexBytes(want) + "  MISMATCH");
             }
         }
+        mark("GADGET-VERIFY-DONE", gated + "/" + GADGETS.length + " gated, fatal=" + fatal);
         check("gadget-table-fits-module", !fatal,
             gated + "/" + GADGETS.length + " gated");
         if (fatal) { state("gadget bytes did not match", "bad"); return; }
@@ -436,12 +438,30 @@ function makeRpc(worker) {
             const need = new Set(wanted.filter(function (n) {
                 return !stubRva.has(n);
             }));
-            for (let o = 0; o < off.k_scan_stage1 && need.size; o += 16) {
-                const v = p.read8(libkernelBase.add32(o));
-                if ((v.low & 0x00ffffff) !== 0xc0c748 || (v.hi >>> 24) !== 0x49)
-                    continue;
-                const num = ((v.low >>> 24) | ((v.hi & 0x00ffffff) << 8)) >>> 0;
-                if (need.has(num)) { stubRva.set(num, o); need.delete(num); }
+            mark("STUB-SCAN-START", "need=" + need.size + " stubs, priority zone 0x22000-0x25000");
+            // Priority zone: dev reports real 14.04 stubs near +0x23xxx
+            // Scan that region first (768 iterations) before the full sweep
+            const zones = [
+                [0x22000, 0x25000],                       // priority: reported 14.04 region
+                [0x0,     0x22000],                        // before priority
+                [0x25000, Math.min(off.k_scan_stage1, 0x40000)]  // after priority
+            ];
+            let totalReads = 0;
+            for (let z = 0; z < zones.length && need.size; z++) {
+                const zStart = zones[z][0], zEnd = zones[z][1];
+                for (let o = zStart; o < zEnd && need.size; o += 16) {
+                    const v = p.read8(libkernelBase.add32(o));
+                    totalReads++;
+                    if ((v.low & 0x00ffffff) !== 0xc0c748 || (v.hi >>> 24) !== 0x49)
+                        continue;
+                    const num = ((v.low >>> 24) | ((v.hi & 0x00ffffff) << 8)) >>> 0;
+                    if (need.has(num)) { stubRva.set(num, o); need.delete(num); }
+                }
+                if (z === 0 && need.size === 0) {
+                    mark("STUB-PRIORITY-HIT", "all stubs found in priority zone after " + totalReads + " reads");
+                } else if (z === 0) {
+                    mark("STUB-PRIORITY-MISS", "still need " + need.size + " after " + totalReads + " reads, continuing full scan");
+                }
             }
         }
         mark("STUB-SCAN", stubRva.size + "/" + wanted.length + " in "
