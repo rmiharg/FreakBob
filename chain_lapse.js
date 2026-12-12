@@ -3,10 +3,12 @@ import { installWindowP } from "./mem.js";
 import { int64 } from "./int64.js";
 import { offsetsFor } from "./ps4_offsets.js";
 
+console.log("[RMIHARG] chain_lapse.js top-level executing...");
 const outEl = document.getElementById("out");
 const stateEl = document.getElementById("state");
+console.log("[RMIHARG] outEl=" + !!outEl + " stateEl=" + !!stateEl);
 const lines = [];
-outEl.style.setProperty("display", "none", "important");
+if (outEl) outEl.style.setProperty("display", "none", "important");
 
 function post(tag, detail) {
     try {
@@ -213,6 +215,7 @@ function makeRpc(worker) {
     let worker = null;
     let p = null, sc = null, stubOf = null;
     try {
+        console.log("[RMIHARG] async IIFE entered");
         mark("CHAIN-START", "lapse chain entry -- modules loaded");
         const params = new URLSearchParams(location.search);
 
@@ -3827,4 +3830,7 @@ function makeRpc(worker) {
             } catch (e) { }
         }
     }
-})();
+})()["catch"](function(fatal){
+    console.error("[RMIHARG] IIFE REJECTED: " + (fatal ? (fatal.name + ": " + fatal.message) : String(fatal)));
+    if(fatal && fatal.stack) console.error("[RMIHARG] IIFE STACK: " + fatal.stack);
+});
