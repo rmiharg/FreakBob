@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v12 (2026-12-12) — fix missing ui=5 cache entries + module error trap
+# RMIHARG offline cache v13 (2026-12-12) — fix missing ui=5 cache entries + module error trap
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can

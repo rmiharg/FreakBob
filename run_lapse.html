@@ -47,7 +47,13 @@ main{width:min(470px,calc(100% - 30px));max-width:470px;margin:0 auto 26px;paddi
 #social{display:block;margin:8px 0 0;color:var(--muted);font-size:14px}
 #social b{color:var(--gold);letter-spacing:.05em}
 #out{display:none}
-footer{width:100%;padding:14px 0;color:var(--muted);font-size:12px;text-align:center}
+#livelog{position:fixed;bottom:0;left:0;right:0;height:38vh;background:rgba(0,0,0,.92);border-top:1px solid var(--line);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 10px;font:11px/1.45 "SF Mono",Menlo,Consolas,monospace;color:#b0b0b0;z-index:100;display:flex;flex-direction:column}
+#livelog .ln{white-space:pre-wrap;word-break:break-all;padding:1px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+#livelog .ln.err{color:#ff6b5e}
+#livelog .ln.warn{color:#ffc857}
+#livelog .ln.ok{color:#58d68d}
+#livelog .ln.mark{color:var(--gold2)}
+footer{width:100%;padding:14px 0 calc(38vh + 14px);color:var(--muted);font-size:12px;text-align:center}
 footer b{color:var(--gold)}
 </style>
 </head>
@@ -79,6 +85,40 @@ footer b{color:var(--gold)}
   new MutationObserver(render).observe(st,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["class"]});
   render();
 }catch(e){}})();
+</script>
+<div id="livelog"></div>
+<script>
+// On-screen live console — scrollable, color-coded
+(function(){
+  var box = document.getElementById("livelog");
+  var _log = console.log, _warn = console.warn, _err = console.error;
+  function ts(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)+"."+("00"+d.getMilliseconds()).slice(-3)}
+  function append(cls, args){
+    var ln = document.createElement("div");
+    ln.className = "ln " + cls;
+    var parts = [];
+    for(var i=0;i<args.length;i++){
+      try{parts.push(typeof args[i]==="object"?JSON.stringify(args[i]):String(args[i]));}
+      catch(e){parts.push("[object]");}
+    }
+    ln.textContent = ts() + " " + parts.join(" ");
+    box.appendChild(ln);
+    box.scrollTop = box.scrollHeight;
+  }
+  console.log = function(){append("", arguments); _log.apply(console, arguments);};
+  console.warn = function(){append("warn", arguments); _warn.apply(console, arguments);};
+  console.error = function(){append("err", arguments); _err.apply(console, arguments);};
+  // Also catch mark() calls from the chain (they use console.log with tags)
+  window.addEventListener("error", function(ev){
+    append("err", ["[UNCAUGHT] " + ev.message + " at " + ev.filename + ":" + ev.lineno]);
+  });
+  window.addEventListener("unhandledrejection", function(ev){
+    var r = ev.reason;
+    var msg = r ? (r.stack || r.message || String(r)) : "unknown";
+    append("err", ["[REJECTION] " + msg]);
+  });
+  console.log("[RMIHARG] live console ready");
+})();
 </script>
 <script src="logger.js"></script>
 <script>
