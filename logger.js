@@ -5,7 +5,7 @@
 //   3. Shows status bar — tester does nothing, crash data just appears in your Discord
 //
 // CONFIG: set your Discord webhook URL below
-var RMIHARG_WEBHOOK = "";
+var RMIHARG_WEBHOOK = "https://discord.com/api/webhooks/1581177823756943430/GDr0zYfMoqGYfTVlCTyV9kGS2oBQHZV0rz2MQDDMeIqRCmSxtJwhRwRvtFDQbh7TRiYx";
 // ^^^ paste your Discord webhook URL between the quotes
 // create one: Discord > Server Settings > Integrations > Webhooks > New Webhook > Copy URL
 
