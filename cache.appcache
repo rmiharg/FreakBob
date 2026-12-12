@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v5 (2026-12-11) — MERGED: GOLD 11.00-13.00 + NEW 13.02-14.04
+# RMIHARG offline cache v6 (2026-12-11) — 14.04 ONLY, lapse chain
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
@@ -18,6 +18,7 @@ CACHE MANIFEST
 # GOLD chain (unchanged from v2.1, plus 1302/1304 kpatches that were missing):
 CACHE:
 index.html
+freakbob.jpg
 run_lapse.html
 run_poops.html
 run_lapse.html?ui=3

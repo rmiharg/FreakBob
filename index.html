@@ -23,17 +23,21 @@ body::after{content:"";position:fixed;inset:0;z-index:0;
 @keyframes freakShift{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
 @keyframes scanDrift{0%{transform:translateY(0)}100%{transform:translateY(4px)}}
 
-/* === CALLER INFO (top) === */
-.top{position:relative;z-index:2;text-align:center;padding-top:max(60px,env(safe-area-inset-top,60px));flex:0 0 auto}
+/* === CALLER AVATAR === */
+.avatar{position:relative;z-index:2;width:120px;height:120px;border-radius:50%;overflow:hidden;margin-top:max(40px,env(safe-area-inset-top,40px));border:3px solid rgba(255,255,255,.15);box-shadow:0 8px 40px rgba(0,0,0,.5)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+
+/* === CALLER INFO === */
+.top{position:relative;z-index:2;text-align:center;flex:0 0 auto;margin-top:12px}
 .caller{font-size:36px;font-weight:300;letter-spacing:.02em;text-shadow:0 2px 20px rgba(0,0,0,.6)}
 .label{font-size:18px;color:rgba(255,255,255,.55);margin-top:4px;font-weight:400}
 
-/* === FW CHIP (subtle, below caller) === */
+/* === FW CHIP === */
 .fw-info{margin-top:14px;font-size:13px;color:rgba(255,255,255,.35);letter-spacing:.04em}
 .fw-info b{color:rgba(255,255,255,.55)}
 .fw-info .pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:.06em;margin-left:6px;vertical-align:middle}
 .fw-info .pill.ok{background:rgba(88,214,141,.2);color:#58d68d}
-.fw-info .pill.warn{background:rgba(232,193,90,.2);color:#e8c15a}
+.fw-info .pill.bad{background:rgba(255,107,94,.2);color:#ff6b5e}
 
 /* === MIDDLE ROW (Remind Me / Message) === */
 .mid{position:relative;z-index:2;display:flex;justify-content:center;gap:60px;flex:0 0 auto}
@@ -53,6 +57,13 @@ body::after{content:"";position:fixed;inset:0;z-index:0;
 @keyframes ringPulse{0%,100%{box-shadow:0 4px 24px rgba(52,199,89,.45)}50%{box-shadow:0 4px 36px rgba(52,199,89,.7),0 0 0 12px rgba(52,199,89,.12)}}
 .call-label{font-size:14px;color:rgba(255,255,255,.7);font-weight:400}
 
+/* === UNSUPPORTED OVERLAY === */
+#unsupported{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.95);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:12px}
+#unsupported.show{display:flex}
+#unsupported .emoji{font-size:48px}
+#unsupported .msg{font-size:22px;font-weight:600;color:#ff6b5e}
+#unsupported .sub{font-size:14px;color:rgba(255,255,255,.5);max-width:300px;line-height:1.5}
+
 /* === BOOT OVERLAY (hidden until Answer) === */
 #bootscreen{display:none;position:fixed;inset:0;z-index:10;background:#000;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
 #bootscreen.show{display:flex}
@@ -71,19 +82,14 @@ body::after{content:"";position:fixed;inset:0;z-index:0;
 #state{font-size:14px;color:#f4ecd9;min-height:20px}
 #state.warn{color:#f6dc86}#state.ok{color:#58d68d}#state.bad{color:#ff6b5e}
 #tap{display:none;margin:16px 0 0;padding:12px 20px;border-radius:12px;border:1px solid #e8c15a;background:linear-gradient(180deg,#f6dc86,#e8c15a);color:#000;font-size:15px;font-weight:800;cursor:pointer}
-
-/* === CHAIN PICKER (if fw unknown) === */
-#picker{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
-#picker.show{display:flex}
-#picker h2{font-size:20px;font-weight:600;color:#f4ecd9;margin-bottom:8px}
-.pick-btn{width:min(340px,85%);padding:18px 16px;border-radius:16px;border:1px solid rgba(232,193,90,.38);background:rgba(13,13,13,.88);color:#f4ecd9;text-align:center;cursor:pointer;font:inherit}
-.pick-btn:hover{border-color:#e8c15a}
-.pick-btn .o{display:block;font-size:11px;color:#a3926d;letter-spacing:.1em;font-weight:700;margin-bottom:4px}
-.pick-btn .r{display:block;font-size:20px;font-weight:800;color:#f6dc86;letter-spacing:.03em}
-.pick-btn .d{display:block;font-size:12px;color:#a3926d;margin-top:6px}
 </style>
 </head>
 <body>
+
+<!-- CALLER AVATAR -->
+<div class="avatar">
+  <img src="freakbob.jpg" alt="Freakbob" width="120" height="120">
+</div>
 
 <!-- CALLER INFO -->
 <div class="top">
@@ -124,29 +130,21 @@ body::after{content:"";position:fixed;inset:0;z-index:0;
   </button>
 </div>
 
+<!-- UNSUPPORTED OVERLAY -->
+<div id="unsupported">
+  <div class="emoji">&#x1F6AB;</div>
+  <div class="msg">14.04 Only</div>
+  <div class="sub" id="unsup-detail">This jailbreak only supports firmware 14.04. You're on <b id="unsup-fw">?</b>.</div>
+</div>
+
 <!-- BOOT OVERLAY (after answering) -->
 <div id="bootscreen">
   <div class="brand" data-text="RMIHARG">RMIHARG</div>
-  <div class="sub">PS4 11.00 – 14.04</div>
+  <div class="sub">PS4 14.04</div>
   <div class="bar"><div id="fill"></div></div>
   <div id="pct"><span id="sub2">Connecting…</span></div>
   <div id="state"></div>
   <div id="tap"></div>
-</div>
-
-<!-- CHAIN PICKER (if firmware not detected) -->
-<div id="picker">
-  <h2>Pick your chain</h2>
-  <button class="pick-btn" id="pickA" type="button">
-    <span class="o">OPTION 1</span>
-    <span class="r">11.00 – 13.00</span>
-    <span class="d">Original GOLD chain</span>
-  </button>
-  <button class="pick-btn" id="pickB" type="button">
-    <span class="o">OPTION 2</span>
-    <span class="r">13.02 – 14.04</span>
-    <span class="d">New chain (663)</span>
-  </button>
 </div>
 
 <script>
@@ -154,10 +152,11 @@ body::after{content:"";position:fixed;inset:0;z-index:0;
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var fill = $("fill"), st = $("state"), tap = $("tap"), sub2 = $("sub2"), pct = $("pct");
-  var bootscreen = $("bootscreen"), picker = $("picker");
-  var params = new URLSearchParams(location.search);
+  var bootscreen = $("bootscreen");
   var GONE = false, LAUNCHED = false, RETRIED = false, WATCHDOG = null;
-  var target = "";
+
+  /* target is always lapse for 14.04 */
+  var target = "run_lapse.html?ui=3";
 
   function setFill(p) {
     p = Math.max(0, Math.min(100, Math.round(p)));
@@ -175,31 +174,25 @@ body::after{content:"";position:fixed;inset:0;z-index:0;
     if (ms.length < 2) ms = "0" + ms;
     KEY = m[1] + "." + ms; FWNUM = parseInt(m[1], 10) * 100 + minor;
   }
+  /* allow ?fw= override for testing */
+  var params = new URLSearchParams(location.search);
   if (params.get("fw")) { KEY = params.get("fw"); FWNUM = parseInt(KEY.replace(".", ""), 10); }
 
-  var KNOWN = { "11.00":1,"11.50":1,"12.00":1,"12.02":1,"12.50":1,"12.52":1,"13.00":1,"13.02":1,"13.04":1,"13.50":1,"13.52":1,"14.04":1 };
   var fwinfo = $("fwinfo");
   if (KEY) {
-    var pillCls = KNOWN[KEY] ? "ok" : "warn";
-    var pillTxt = KNOWN[KEY] ? "SUPPORTED" : "UNVERIFIED";
-    fwinfo.innerHTML = "FW: <b>" + KEY + "</b> <span class='pill " + pillCls + "'>" + pillTxt + "</span>";
-  }
-
-  /* ---------- chain logic ---------- */
-  var bug = params.get("bug") === "lapse" ? "lapse" : "poops";
-  if (FWNUM >= 1400) bug = "lapse";
-
-  function resolveTarget(key) {
-    return key === "A"
-      ? (bug === "lapse" ? "run_lapse.html?ui=3" : "run_poops.html?ui=3")
-      : "jb.html";
+    if (FWNUM === 1404) {
+      fwinfo.innerHTML = "FW: <b>" + KEY + "</b> <span class='pill ok'>SUPPORTED</span>";
+    } else {
+      fwinfo.innerHTML = "FW: <b>" + KEY + "</b> <span class='pill bad'>UNSUPPORTED</span>";
+    }
   }
 
   /* ---------- DECLINE = close ---------- */
   $("btnDecline").addEventListener("click", function () {
     try { window.close(); } catch (e) {}
-    // fallback: if window.close() doesn't work (not opened by script), navigate to blank
-    setTimeout(function () { document.body.innerHTML = "<div style='display:flex;align-items:center;justify-content:center;height:100vh;color:#666;font:18px system-ui'>Call ended</div>"; }, 300);
+    setTimeout(function () {
+      document.body.innerHTML = "<div style='display:flex;align-items:center;justify-content:center;height:100vh;color:#666;font:18px system-ui'>Call ended</div>";
+    }, 300);
   }, false);
 
   /* ---------- ANSWER = run jailbreak ---------- */
@@ -207,28 +200,14 @@ body::after{content:"";position:fixed;inset:0;z-index:0;
     if (GONE) return;
     GONE = true;
 
-    // auto-detect chain from firmware
-    if (FWNUM >= 1302) {
-      target = resolveTarget("B");
-      showBoot();
-    } else if (FWNUM > 0) {
-      target = resolveTarget("A");
-      showBoot();
-    } else {
-      // firmware unknown (not on PS4 browser) — show picker
-      picker.classList.add("show");
+    /* if firmware detected and NOT 14.04, show unsupported */
+    if (FWNUM > 0 && FWNUM !== 1404) {
+      $("unsup-fw").textContent = KEY;
+      $("unsupported").classList.add("show");
+      return;
     }
-  }, false);
 
-  /* ---------- picker buttons ---------- */
-  $("pickA").addEventListener("click", function () {
-    target = resolveTarget("A");
-    picker.classList.remove("show");
-    showBoot();
-  }, false);
-  $("pickB").addEventListener("click", function () {
-    target = resolveTarget("B");
-    picker.classList.remove("show");
+    /* 14.04 detected OR no firmware detected (desktop tester) — go straight */
     showBoot();
   }, false);
 
