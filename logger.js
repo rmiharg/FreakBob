@@ -1,7 +1,7 @@
 // logger.js — RMIHARG crash reporter
 // captures console output + chain state, on failure:
 //   1. POSTs to /api/log (self-hosted via serve.py)
-//   2. shows "Report on GitHub" (pre-filled issue) + "Copy Log" button
+//   2. shows "Copy Log" + "Download Log" buttons — no login required
 (function () {
   "use strict";
   var LOG = [];
@@ -78,15 +78,17 @@
   }
 
   function buildReport(info) {
-    var r = "## RMIHARG Crash Report\n\n";
-    r += "| Field | Value |\n|---|---|\n";
-    r += "| Page | `" + info.page + "` |\n";
-    r += "| Firmware | " + info.fw + " |\n";
-    r += "| Time | " + info.time + " |\n";
-    r += "| Status | " + info.act + " |\n";
-    r += "| State | " + info.state + " |\n";
-    r += "| UA | `" + info.ua + "` |\n\n";
-    r += "### Console Log\n```\n" + info.log.join("\n") + "\n```\n";
+    var r = "RMIHARG Crash Report\n";
+    r += "====================\n\n";
+    r += "Page:     " + info.page + "\n";
+    r += "Firmware: " + info.fw + "\n";
+    r += "Time:     " + info.time + "\n";
+    r += "Status:   " + info.act + "\n";
+    r += "State:    " + info.state + "\n";
+    r += "UA:       " + info.ua + "\n\n";
+    r += "Console Log\n";
+    r += "-----------\n";
+    r += info.log.join("\n") + "\n";
     return r;
   }
 
@@ -96,7 +98,7 @@
     var info = collectInfo();
     var report = buildReport(info);
 
-    // 1. try POST to self-hosted server
+    // 1. try POST to self-hosted server (silent, no login)
     try {
       var xhr = new XMLHttpRequest();
       xhr.open("POST", "/api/log", true);
@@ -104,22 +106,13 @@
       xhr.send(JSON.stringify(info));
     } catch (e) {}
 
-    // 2. build GitHub issue URL (truncate body to stay under URL limit)
-    var body = report;
-    if (body.length > 6500) body = body.slice(0, 6500) + "\n\n_(log truncated — full log posted to /api/log or use Copy Log)_";
-    var issueUrl = "https://github.com/rmiharg/FreakBob/issues/new?"
-      + "title=" + encodeURIComponent("[crash] " + info.page + " — " + info.fw + " — " + info.act.slice(0, 60))
-      + "&body=" + encodeURIComponent(body)
-      + "&labels=crash-log";
-
-    // 3. overlay
+    // 2. overlay — copy + download, no GitHub login needed
     var ov = document.createElement("div");
     ov.id = "crashreporter";
     ov.innerHTML =
-      '<div style="color:#ff6b5e;font-size:15px;font-weight:800;margin-bottom:12px">Jailbreak failed — send a crash report?</div>' +
-      '<a id="cr_gh" href="' + issueUrl + '" target="_blank" style="display:inline-block;padding:10px 22px;border-radius:10px;background:#34c759;color:#fff;font-weight:700;font-size:14px;text-decoration:none;margin:0 6px">Report on GitHub</a>' +
-      '<button id="cr_copy" style="display:inline-block;padding:10px 22px;border-radius:10px;background:#222;color:#fff;font-weight:700;font-size:14px;border:1px solid #444;cursor:pointer;margin:0 6px">Copy Log</button>' +
-      '<div id="cr_ok" style="display:none;color:#58d68d;font-size:13px;margin-top:8px">Log sent to server</div>';
+      '<div style="color:#ff6b5e;font-size:15px;font-weight:800;margin-bottom:12px">Jailbreak failed — grab the crash log</div>' +
+      '<button id="cr_copy" style="display:inline-block;padding:10px 22px;border-radius:10px;background:#b366ff;color:#fff;font-weight:700;font-size:14px;border:none;cursor:pointer;margin:0 6px">Copy Log</button>' +
+      '<button id="cr_dl" style="display:inline-block;padding:10px 22px;border-radius:10px;background:#222;color:#fff;font-weight:700;font-size:14px;border:1px solid #444;cursor:pointer;margin:0 6px">Download Log</button>';
 
     var s = ov.style;
     s.position = "fixed"; s.bottom = "0"; s.left = "0"; s.right = "0"; s.zIndex = "9999";
@@ -144,6 +137,24 @@
           document.getElementById("cr_copy").textContent = "Copied!";
         }
       } catch (e) { document.getElementById("cr_copy").textContent = "Failed"; }
+    });
+
+    // download button
+    document.getElementById("cr_dl").addEventListener("click", function () {
+      try {
+        var blob = new Blob([report], { type: "text/plain" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "rmiharg_crash_" + info.fw + "_" + info.time.replace(/[:.]/g, "-").slice(0, 19) + ".txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        document.getElementById("cr_dl").textContent = "Downloaded!";
+      } catch (e) {
+        document.getElementById("cr_dl").textContent = "Failed";
+      }
     });
   }
 
