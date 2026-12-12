@@ -126,7 +126,7 @@ footer b{color:var(--gold)}
     // reset the 2s debounce timer on every line
     if(flushTimer) clearTimeout(flushTimer);
     sent = false;
-    flushTimer = setTimeout(sendOnce, 2000);
+    flushTimer = setTimeout(sendOnce, 300);
   }
   console.log = function(){append("", arguments); _log.apply(console, arguments);};
   console.warn = function(){append("warn", arguments); _warn.apply(console, arguments);};
