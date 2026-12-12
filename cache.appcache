@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v25 (2026-12-12) — addrof deep diagnostics + reduced carrier + 3 retries
+# RMIHARG offline cache v26 (2026-12-12) — new SSV-confusion WebKit exploit replaces dead UAF
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
