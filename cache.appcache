@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v17 (2026-12-12) — live Discord telemetry + mark() diagnostics
+# RMIHARG offline cache v18 (2026-12-12) — 500ms telemetry flush
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
