@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v7 (2026-12-11) — 14.04 ONLY, purple, no Arabic
+# RMIHARG offline cache v8 (2026-12-12) — added CHAIN-START mark + console.error on fatal
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
@@ -23,8 +23,8 @@ run_lapse.html
 run_poops.html
 run_lapse.html?ui=3
 run_poops.html?ui=3
-chain_lapse.js?ui=4
-chain_poops.js?ui=4
+chain_lapse.js?ui=5
+chain_poops.js?ui=5
 core.js
 core.js?v=10
 mem.js

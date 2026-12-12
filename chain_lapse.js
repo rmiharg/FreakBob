@@ -213,6 +213,7 @@ function makeRpc(worker) {
     let worker = null;
     let p = null, sc = null, stubOf = null;
     try {
+        mark("CHAIN-START", "lapse chain entry -- modules loaded");
         const params = new URLSearchParams(location.search);
 
         const fwResolved = offsetsFor(navigator.userAgent);
@@ -3591,6 +3592,7 @@ function makeRpc(worker) {
         }
 
     } catch (e) {
+        console.error("CHAIN-FATAL", e);
         mark("STEP4D-FAILED", (e && e.message) ? e.message : String(e));
         mark("PROOF-SUMMARY", "pass=" + passCount + " fail=" + failCount);
         state("FAILED -- see log", "bad");
