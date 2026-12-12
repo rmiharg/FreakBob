@@ -62,7 +62,7 @@ function mark(tag, detail) {
 
 function trace(tag, detail) { if (VERBOSE) mark(tag, detail); else post(tag, detail); }
 function displayStatus(c) {
-    return c === "bad" ? "تعذّر التفعيل" : c === "ok" ? "تم التفعيل" : "جارٍ التفعيل…";
+    return c === "bad" ? "Activation FAILED" : c === "ok" ? "Activated" : "Activating…";
 }
 function refreshStatus() {
     const c = stateEl.className;

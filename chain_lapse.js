@@ -56,7 +56,7 @@ function mark(tag, detail) {
     post(tag, detail);
 }
 function displayStatus(c) {
-    return c === "bad" ? "تعذّر التفعيل" : c === "ok" ? "تم التفعيل" : "جارٍ التفعيل…";
+    return c === "bad" ? "Activation FAILED" : c === "ok" ? "Activated" : "Activating…";
 }
 function refreshStatus() {
     const c = stateEl.className;
