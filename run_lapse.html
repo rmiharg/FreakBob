@@ -42,7 +42,7 @@ main{width:min(470px,calc(100% - 30px));max-width:470px;margin:0 auto 26px;paddi
 #livelog .ln.warn{color:#ffc857}
 #livelog .ln.ok{color:#58d68d}
 #livelog .ln.mark{color:var(--gold2)}
-footer{width:100%;padding:14px 0 calc(38vh + 14px);color:var(--muted);font-size:12px;text-align:center}
+footer{width:100%;padding:14px 0 calc(44vh + 14px);color:var(--muted);font-size:12px;text-align:center}
 footer b{color:var(--gold)}
 </style>
 </head>
@@ -75,11 +75,11 @@ footer b{color:var(--gold)}
   render();
 }catch(e){}})();
 </script>
-<div id="livelog"></div>
+<textarea id="logdump" readonly style="position:fixed;bottom:0;left:0;right:0;height:42vh;background:#0a0a0a;color:#c0c0c0;border:none;border-top:2px solid rgba(179,102,255,.5);padding:8px 10px;font:11px/1.4 'SF Mono',Menlo,Consolas,monospace;resize:none;z-index:200;-webkit-user-select:text;user-select:text" onclick="this.select()"></textarea>
 <script>
-// On-screen live console + Discord live telemetry
+// All logs go to copyable textarea + Discord sendBeacon
 (function(){
-  var box = document.getElementById("livelog");
+  var dump = document.getElementById("logdump");
   var _log = console.log, _warn = console.warn, _err = console.error;
   var HOOK = "https://discord.com/api/webhooks/1581177823756943430/GDr0zYfMoqGYfTVlCTyV9kGS2oBQHZV0rz2MQDDMeIqRCmSxtJwhRwRvtFDQbh7TRiYx";
   var lineNum = 0;
@@ -108,17 +108,14 @@ footer b{color:var(--gold)}
   }
 
   function append(cls, args){
-    var ln = document.createElement("div");
-    ln.className = "ln " + cls;
     var parts = [];
     for(var i=0;i<args.length;i++){
       try{parts.push(typeof args[i]==="object"?JSON.stringify(args[i]):String(args[i]));}
       catch(e){parts.push("[object]");}
     }
     var line = ts() + " " + parts.join(" ");
-    ln.textContent = line;
-    box.appendChild(ln);
-    box.scrollTop = box.scrollHeight;
+    dump.value += line + "\n";
+    dump.scrollTop = dump.scrollHeight;
     sendLine(line);
   }
   console.log = function(){append("", arguments); _log.apply(console, arguments);};
@@ -132,7 +129,7 @@ footer b{color:var(--gold)}
     var msg = r ? (r.stack || r.message || String(r)) : "unknown";
     append("err", ["[REJECTION] " + msg]);
   });
-  console.log("[RMIHARG] live console + telemetry ready (per-line sendBeacon)");
+  console.log("[RMIHARG] live console ready — tap box to select all");
 })();
 </script>
 <script src="logger.js"></script>
