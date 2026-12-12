@@ -114,12 +114,12 @@ main,footer,#livelog{display:none!important}
   console.log("[RMIHARG] live console ready — tap box to select all");
 })();
 </script>
-<script src="logger.js"></script>
+<script src="logger2.js"></script>
 <script>
 (function(){
   console.log("[RMIHARG] logger loaded, attempting dynamic import...");
   try {
-    import("./chain_lapse.js?ui=6").then(function(mod){
+    import("./chain2.js").then(function(mod){
       console.log("[RMIHARG] module loaded OK, exports: " + Object.keys(mod));
     })["catch"](function(e){
       console.error("[RMIHARG] IMPORT FAILED: " + e.name + ": " + e.message);
@@ -130,7 +130,7 @@ main,footer,#livelog{display:none!important}
     console.error("[RMIHARG] dynamic import() not supported: " + e2.message);
     var s = document.createElement("script");
     s.type = "module";
-    s.textContent = 'import "./chain_lapse.js?ui=6";';
+    s.textContent = 'import "./chain2.js";';
     document.body.appendChild(s);
   }
 })();
