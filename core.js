@@ -19,7 +19,7 @@ const CARRIER_SLOTS = (function () {
         const n = q ? parseInt(q, 10) : 0;
         if (n >= 100000 && n <= 40000000) return n;
     } catch (e) { }
-    return 2000000;
+    return 500000;
 })();
 const CARRIER_BYTES = CARRIER_SLOTS * 8;
 const CAPTURE_DELAY_MS = 50;
@@ -641,10 +641,13 @@ function runAddrofCapture() {
     try {
         capturedString = symbolToString.call(preparedSymbolObject);
         copiedLength = capturedString.length;
+        console.log("[ADDROF-CAPTURE] string.length=" + copiedLength + " expected>=" + (8 + 16));
         for (let i = 0; i < 16; i++)
             capturedWords[i] = capturedString.charCodeAt(7 + i);
+        console.log("[ADDROF-CAPTURE] first8words=" + capturedWords[0] + "," + capturedWords[1] + "," + capturedWords[2] + "," + capturedWords[3] + "," + capturedWords[4] + "," + capturedWords[5] + "," + capturedWords[6] + "," + capturedWords[7]);
         captureState = 1;
     } catch (error) {
+        console.error("[ADDROF-CAPTURE] THREW: " + error.name + ": " + error.message);
         captureError = error;
         captureState = -1;
     }
@@ -1047,12 +1050,31 @@ function beginComposition() {
     const b0 = pointerFromWords(capturedWords, 4);
     const a1 = pointerFromWords(capturedWords, 8);
     const b1 = pointerFromWords(capturedWords, 12);
+
+    // raw word dump — bypasses terse, hits discord directly
+    console.log("[ADDROF-RAW] words[0-3]=" + capturedWords[0] + "," + capturedWords[1] + "," + capturedWords[2] + "," + capturedWords[3]);
+    console.log("[ADDROF-RAW] words[4-7]=" + capturedWords[4] + "," + capturedWords[5] + "," + capturedWords[6] + "," + capturedWords[7]);
+    console.log("[ADDROF-RAW] words[8-11]=" + capturedWords[8] + "," + capturedWords[9] + "," + capturedWords[10] + "," + capturedWords[11]);
+    console.log("[ADDROF-RAW] words[12-15]=" + capturedWords[12] + "," + capturedWords[13] + "," + capturedWords[14] + "," + capturedWords[15]);
+    console.log("[ADDROF-RAW] capturedString.length=" + copiedLength + " captureState=" + captureState);
+
     const repeated = a0 === a1 && b0 === b1;
     const distinct = a0 !== b0;
-    const plausible = plausibleCell(a0) && plausibleCell(b0)
-        && plausibleCell(a1) && plausibleCell(b1);
+    const pa0 = plausibleCell(a0);
+    const pb0 = plausibleCell(b0);
+    const pa1 = plausibleCell(a1);
+    const pb1 = plausibleCell(b1);
+    const plausible = pa0 && pb0 && pa1 && pb1;
     const fakeChars = copiedLength >= 8 ? copiedLength - 8 : 0;
     const sourceCovered = fakeChars * 2 <= CARRIER_BYTES;
+
+    // per-check breakdown — which one fails
+    console.log("[ADDROF-CHECK] a0=" + hex(a0) + " b0=" + hex(b0) + " a1=" + hex(a1) + " b1=" + hex(b1));
+    console.log("[ADDROF-CHECK] repeated=" + repeated + "(a0==a1:" + (a0===a1) + " b0==b1:" + (b0===b1) + ")");
+    console.log("[ADDROF-CHECK] distinct=" + distinct + " plausible=" + plausible + "(a0:" + pa0 + " b0:" + pb0 + " a1:" + pa1 + " b1:" + pb1 + ")");
+    console.log("[ADDROF-CHECK] covered=" + sourceCovered + " fakeChars=" + fakeChars + " carrier=" + CARRIER_BYTES);
+    if (!pa0) console.log("[ADDROF-WHY] a0 FAILS plausibleCell: >4G=" + (a0>0x100000000) + " <=48bit=" + (a0<=0xffffffffffff) + " int=" + (Math.floor(a0)===a0) + " align8=" + (a0%8===0) + " isNaN=" + isNaN(a0));
+    if (!pb0) console.log("[ADDROF-WHY] b0 FAILS plausibleCell: >4G=" + (b0>0x100000000) + " <=48bit=" + (b0<=0xffffffffffff) + " int=" + (Math.floor(b0)===b0) + " align8=" + (b0%8===0) + " isNaN=" + isNaN(b0));
 
     emit("ADDROF-RETURNED", REVISION);
     emit("ADDROF-COPY", `chars=${copiedLength}-source-covered=${sourceCovered}`);
