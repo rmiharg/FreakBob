@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v8 (2026-12-12) — added CHAIN-START mark + console.error on fatal
+# RMIHARG offline cache v10 (2026-12-12) — syntax compat fixes for PS4 WebKit
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
