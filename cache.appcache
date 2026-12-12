@@ -1,5 +1,5 @@
 CACHE MANIFEST
-# RMIHARG offline cache v10 (2026-12-12) — syntax compat fixes for PS4 WebKit
+# RMIHARG offline cache v11 (2026-12-12) — fix missing ui=5 cache entries + module error trap
 #
 # v3 = two chains in one page. The GOLD chain keeps its original filenames;
 # the new chain (13.02-13.52) is stored under jb_* names so both chains can
@@ -22,9 +22,15 @@ freakbob.jpg
 run_lapse.html
 run_poops.html
 run_lapse.html?ui=3
+run_lapse.html?ui=5
+run_lapse.html?ui=6
 run_poops.html?ui=3
+run_poops.html?ui=5
+run_poops.html?ui=6
 chain_lapse.js?ui=5
+chain_lapse.js?ui=6
 chain_poops.js?ui=5
+chain_poops.js?ui=6
 core.js
 core.js?v=10
 mem.js

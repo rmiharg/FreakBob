@@ -81,6 +81,27 @@ footer b{color:var(--gold)}
 }catch(e){}})();
 </script>
 <script src="logger.js"></script>
-<script type="module">import "./chain_lapse.js?ui=5";</script>
+<script>
+// Module error trap — catches parse/fetch failures that window.onerror misses
+(function(){
+  console.log("[RMIHARG] logger loaded, attempting module import...");
+  var s = document.createElement("script");
+  s.type = "module";
+  s.textContent = 'import "./chain_lapse.js?ui=5";';
+  s.onerror = function(e) {
+    console.error("[RMIHARG] MODULE LOAD FAILED (onerror)", e);
+  };
+  document.body.appendChild(s);
+
+  // Fallback: if nothing happens in 8 seconds, the module never ran
+  setTimeout(function(){
+    var st = document.getElementById("state");
+    if (st && st.textContent && st.textContent.indexOf("ok") < 0 && st.textContent.indexOf("fail") < 0) {
+      console.error("[RMIHARG] MODULE TIMEOUT — chain never started. Possible causes: ES module not supported, fetch blocked, or parse error in module chain.");
+      console.error("[RMIHARG] UA: " + navigator.userAgent);
+    }
+  }, 8000);
+})();
+</script>
 </body>
 </html>

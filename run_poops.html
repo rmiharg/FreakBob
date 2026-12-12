@@ -81,6 +81,23 @@ footer b{color:var(--gold)}
 }catch(e){}})();
 </script>
 <script src="logger.js"></script>
-<script type="module">import "./chain_poops.js?ui=5";</script>
+<script>
+(function(){
+  console.log("[RMIHARG] logger loaded, attempting module import...");
+  var s = document.createElement("script");
+  s.type = "module";
+  s.textContent = 'import "./chain_poops.js?ui=5";';
+  s.onerror = function(e) {
+    console.error("[RMIHARG] MODULE LOAD FAILED (onerror)", e);
+  };
+  document.body.appendChild(s);
+  setTimeout(function(){
+    var st = document.getElementById("state");
+    if (st && st.textContent && st.textContent.indexOf("ok") < 0 && st.textContent.indexOf("fail") < 0) {
+      console.error("[RMIHARG] MODULE TIMEOUT — chain never started.");
+    }
+  }, 8000);
+})();
+</script>
 </body>
 </html>
