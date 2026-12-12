@@ -55,32 +55,24 @@ main,footer,#livelog{display:none!important}
   function ts(){var d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)+"."+("00"+d.getMilliseconds()).slice(-3)}
 
   var allLines = [];
-  var dumpTimer = null;
-  var sent = false;
+  var fired = false;
 
-  function sendDump(){
-    if(!allLines.length || sent) return;
-    sent = true;
+  function sendFinal(){
+    if(fired || !allLines.length) return;
+    fired = true;
     var body = allLines.join("\n");
     if(body.length > 1800) body = body.slice(body.length - 1800);
     var payload = JSON.stringify({
-      content: "**LOG (" + allLines.length + " lines)**\n```\n" + body + "\n```"
+      content: "**FULL LOG (" + allLines.length + " lines)**\n```\n" + body + "\n```"
     });
     try {
       navigator.sendBeacon(HOOK, new Blob([payload],{type:"application/json"}));
     }catch(e){}
-    // allow re-send after 3s if more lines come in
-    setTimeout(function(){ sent = false; }, 3000);
   }
 
-  function scheduleDump(){
-    if(dumpTimer) clearTimeout(dumpTimer);
-    dumpTimer = setTimeout(sendDump, 2000);
-  }
-
-  // fire on page exit so last lines aren't lost
-  window.addEventListener("pagehide", function(){ sent=false; sendDump(); });
-  window.addEventListener("beforeunload", function(){ sent=false; sendDump(); });
+  // single fire on page exit — covers normal nav, OOM restart, manual close
+  window.addEventListener("pagehide", sendFinal);
+  window.addEventListener("beforeunload", sendFinal);
 
   function append(cls, args){
     var parts = [];
@@ -92,12 +84,6 @@ main,footer,#livelog{display:none!important}
     allLines.push(line);
     dump.value += line + "\n";
     dump.scrollTop = dump.scrollHeight;
-    // send one consolidated dump: on FAIL/ERROR immediately, otherwise debounced
-    if(/FAIL|ERROR|THREW|GIVE-UP|bad|OOM|memory/i.test(line)){
-      sent=false; sendDump();
-    } else {
-      scheduleDump();
-    }
   }
   console.log = function(){append("", arguments); _log.apply(console, arguments);};
   console.warn = function(){append("warn", arguments); _warn.apply(console, arguments);};
